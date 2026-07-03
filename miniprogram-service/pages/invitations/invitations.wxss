@@ -1,0 +1,13 @@
+.create-btn {
+  margin-bottom: 24rpx;
+}
+
+.invitation-row {
+  grid-template-columns: 1fr 120rpx;
+  align-items: center;
+}
+
+.copy-btn {
+  min-height: 66rpx;
+  font-size: 24rpx;
+}

@@ -1,0 +1,30 @@
+.info-card {
+  display: grid;
+  gap: 18rpx;
+}
+
+.info-card view {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid #edf0f5;
+}
+
+.info-card view:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.info-card text:first-child {
+  color: #8b95a7;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.info-card text:last-child {
+  color: #172033;
+  font-size: 26rpx;
+  font-weight: 900;
+  text-align: right;
+}

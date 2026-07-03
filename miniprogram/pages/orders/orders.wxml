@@ -1,0 +1,73 @@
+<view class="page">
+  <view class="card header-card">
+    <view>
+      <view class="eyebrow">ORDERS</view>
+      <view class="title">订单列表</view>
+      <view class="muted">查看 B 品订单及赠品领取后的物流信息。</view>
+    </view>
+    <button class="primary-btn refresh-btn" loading="{{loading}}" bindtap="refreshOrders">刷新订单</button>
+  </view>
+
+  <view class="card search-card">
+    <input value="{{query}}" placeholder="搜索订单号 / ASIN / 物流号" bindinput="onSearchInput" />
+  </view>
+
+  <view wx:if="{{!filteredOrders.length}}" class="empty">暂无订单</view>
+
+  <view wx:for="{{filteredOrders}}" wx:key="rowId" class="card order-card">
+    <view class="row">
+      <view>
+        <view class="order-id">{{item.orderId}}</view>
+        <view class="muted">ASIN：{{item.asin}}</view>
+      </view>
+      <view class="pill {{item.completed ? '' : 'warning'}}">{{item.statusText}}</view>
+    </view>
+    <view class="order-grid">
+      <view><text>MSKU</text><text>{{item.msku}}</text></view>
+      <view><text>价格</text><text>${{item.priceText}}</text></view>
+      <view><text>亚马逊单号</text><text>{{item.amazonOrderNumber}}</text></view>
+      <view><text>物流单号</text><text>{{item.trackingNumber}}</text></view>
+      <view><text>渠道</text><text>{{item.channel}}</text></view>
+    </view>
+    <view class="address-block">
+      <view class="address-title-row">
+        <text>收货信息</text>
+        <button
+          class="{{item.canEditAddress ? 'ghost-btn address-edit-btn' : 'disabled-btn address-edit-btn'}}"
+          data-record-id="{{item.recordId}}"
+          bindtap="openAddressModal"
+        >
+          {{item.canEditAddress ? "修改地址" : "待领取"}}
+        </button>
+      </view>
+      <view>收货人：{{item.recipient}}</view>
+      <view>电话：{{item.phone}}</view>
+      <view>地址：{{item.shippingAddress}}</view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{editModalVisible}}" bindtap="closeAddressModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="row">
+        <view>
+          <view class="eyebrow">ADDRESS</view>
+          <view class="modal-title">修改收货信息</view>
+        </view>
+        <button class="close-btn" bindtap="closeAddressModal">×</button>
+      </view>
+      <view class="field">
+        <text class="field-label">收货人</text>
+        <input value="{{editRecipient}}" placeholder="请输入收货人" bindinput="onRecipientInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">联系电话</text>
+        <input value="{{editPhone}}" type="text" placeholder="请输入联系电话" bindinput="onPhoneInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">收货地址</text>
+        <textarea value="{{editShippingAddress}}" placeholder="请输入收货地址" bindinput="onAddressInput" />
+      </view>
+      <button class="primary-btn save-btn" loading="{{savingAddress}}" bindtap="saveAddress">保存收货信息</button>
+    </view>
+  </view>
+</view>

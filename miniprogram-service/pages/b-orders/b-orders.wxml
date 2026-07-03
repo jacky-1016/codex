@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="card">
+    <view class="eyebrow">B ORDERS</view>
+    <view class="title">B品订单</view>
+    <view class="muted">查看自己负责客户的 B 品订单。</view>
+  </view>
+  <view class="card">
+    <input value="{{query}}" placeholder="搜索订单号 / 客户 / ASIN" bindinput="onSearchInput" />
+  </view>
+  <view class="card">
+    <view wx:if="{{!orders.length}}" class="empty">暂无订单</view>
+    <view
+      wx:for="{{orders}}"
+      wx:key="id"
+      wx:if="{{!query || item.id.indexOf(query) >= 0 || item.companyName.indexOf(query) >= 0 || item.asin.indexOf(query) >= 0}}"
+      class="list-row"
+    >
+      <view class="strong">{{item.id}}</view>
+      <view class="muted">{{item.companyName}} · ASIN：{{item.asin}}</view>
+      <view class="muted">数量：{{item.quantity}} · 商品数：{{item.productCount || 1}}</view>
+      <view class="muted">MSKU：{{item.msku || "-"}}</view>
+      <view class="pill">已创建</view>
+      <view class="action-row b-order-actions">
+        <button class="ghost-btn small-btn" data-id="{{item.id}}" bindtap="openReviews">评论</button>
+        <button class="ghost-btn small-btn" data-id="{{item.id}}" bindtap="openCodes">邀请码</button>
+        <button class="primary-btn small-btn" data-id="{{item.id}}" bindtap="createGiftLink">赠品链接</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{reviewsVisible}}" bindtap="closeModal">
+    <view class="modal-card" catchtap="noop">
+      <scroll-view scroll-y class="modal-scroll">
+        <view class="strong">评论内容 · {{activeOrderId}}</view>
+        <button class="primary-btn small-btn copy-all-btn" bindtap="copyAllReviews">复制全部评论</button>
+        <view wx:if="{{!activeReviews.length}}" class="empty">暂无评论</view>
+        <view wx:for="{{activeReviews}}" wx:key="index" class="list-row">
+          <view class="strong">评论 {{index + 1}}</view>
+          <view class="muted">{{item.title}}</view>
+          <view class="muted">{{item.content}}</view>
+          <button class="ghost-btn small-btn" data-index="{{index}}" bindtap="copyReview">复制这条</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{codesVisible}}" bindtap="closeModal">
+    <view class="modal-card" catchtap="noop">
+      <scroll-view scroll-y class="modal-scroll">
+        <view class="strong">邀请码 · {{activeOrderId}}</view>
+        <button class="primary-btn small-btn copy-all-btn" bindtap="copyAllCodes">复制全部邀请码</button>
+        <view wx:if="{{!activeCodes.length}}" class="empty">暂无邀请码</view>
+        <view wx:for="{{activeCodes}}" wx:key="code" class="list-row code-row">
+          <view>
+            <view class="strong">{{item.code}}</view>
+            <view class="muted">{{item.used ? "已使用" : "未使用"}}</view>
+          </view>
+          <button class="ghost-btn small-btn" data-index="{{index}}" bindtap="copyCode">复制</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

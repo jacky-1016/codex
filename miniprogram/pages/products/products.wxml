@@ -1,0 +1,97 @@
+<view class="page">
+  <view class="card header-card">
+    <view class="header-main">
+      <view class="eyebrow">PRODUCTS</view>
+      <view class="title">商品列表</view>
+      <view class="muted">选择商品后提交 B 品订单。</view>
+    </view>
+    <view class="header-side">
+      <button class="primary-btn refresh-btn" loading="{{loadingProducts}}" bindtap="refreshProducts">刷新商品</button>
+      <view class="stat-box">
+        <text>{{products.length}}</text>
+        <text>总商品</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card search-card">
+    <input class="search-input" value="{{query}}" placeholder="搜索商品名称 / MSKU / SKU" bindinput="onSearchInput" />
+    <view class="price-filter">
+      <input value="{{minPrice}}" type="digit" placeholder="最低价" bindinput="onMinPriceInput" />
+      <text class="dash">-</text>
+      <input value="{{maxPrice}}" type="digit" placeholder="最高价" bindinput="onMaxPriceInput" />
+      <button class="reset-btn" bindtap="resetFilters">重置</button>
+    </view>
+  </view>
+
+  <view wx:if="{{!filteredProducts.length}}" class="empty">暂无商品</view>
+
+  <view wx:for="{{filteredProducts}}" wx:key="id" class="card product-card {{item.selected ? 'selected' : ''}}" data-index="{{item.listIndex}}" bindtap="toggleProduct">
+    <view class="product-main">
+      <image class="product-image" src="{{item.image}}" mode="aspectFit" wx:if="{{item.image}}" />
+      <view class="product-image placeholder" wx:else>图</view>
+      <view class="product-info">
+        <view class="product-title">{{item.title}}</view>
+        <view class="muted">MSKU：{{item.msku}}</view>
+        <view class="muted">SKU：{{item.sku}}</view>
+        <view class="row product-bottom">
+          <text class="price">${{item.priceText}}</text>
+          <text class="pill">{{item.stockStatus}}</text>
+        </view>
+      </view>
+    </view>
+    <button class="{{item.buttonClass}}" data-index="{{item.listIndex}}" data-id="{{item.id}}" catchtap="toggleProduct">
+      {{item.buttonText}}
+    </button>
+  </view>
+
+  <view class="order-bar" wx:if="{{selectedIds.length}}">
+    <button class="primary-btn" bindtap="openOrderModal">下单 {{selectedIds.length}} 件商品</button>
+  </view>
+
+  <view class="modal-mask" wx:if="{{orderModalVisible}}" bindtap="closeOrderModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="row">
+        <view>
+          <view class="eyebrow">CREATE ORDER</view>
+          <view class="modal-title">提交 B 品订单</view>
+        </view>
+        <button class="close-btn" bindtap="closeOrderModal">×</button>
+      </view>
+      <view class="field">
+        <text class="field-label">ASIN</text>
+        <input value="{{asin}}" placeholder="例如 B0XXXXXXXX" bindinput="onAsinInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">数量</text>
+        <input value="{{quantity}}" type="number" placeholder="请输入数量" bindinput="onQuantityInput" />
+      </view>
+
+      <view class="field image-field">
+        <text class="field-label">商品主图</text>
+        <view class="image-actions">
+          <button class="ghost-btn image-action" bindtap="chooseOrderImage">上传主图</button>
+          <button class="danger-btn image-action" wx:if="{{imagePreview}}" bindtap="clearOrderImage">清除</button>
+        </view>
+        <image class="order-image-preview" wx:if="{{imagePreview}}" src="{{imagePreview}}" mode="aspectFit" />
+        <input value="{{imageUrl}}" placeholder="也可以输入图片链接（可不填）" bindinput="onImageUrlInput" />
+      </view>
+
+      <view class="field">
+        <view class="review-header">
+          <text class="field-label">评论内容</text>
+          <button class="ghost-btn review-add-btn" bindtap="addReview">+ 添加评论</button>
+        </view>
+        <view wx:for="{{reviews}}" wx:key="key" class="review-card">
+          <view class="review-card-head">
+            <text>评论 {{index + 1}}</text>
+            <button class="danger-btn review-remove-btn" data-index="{{index}}" bindtap="removeReview" wx:if="{{reviews.length > 1}}">删除</button>
+          </view>
+          <input value="{{item.title}}" data-index="{{index}}" placeholder="评论标题" bindinput="onReviewTitleInput" />
+          <textarea value="{{item.content}}" data-index="{{index}}" placeholder="评论内容" bindinput="onReviewContentInput" />
+        </view>
+      </view>
+      <button class="primary-btn submit-btn" loading="{{submitting}}" bindtap="submitOrder">确认下单</button>
+    </view>
+  </view>
+</view>

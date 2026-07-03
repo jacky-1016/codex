@@ -1,0 +1,24 @@
+[Unit]
+Description=Woxuanku
+After=network.target
+
+[Service]
+Type=simple
+User=woxuanku
+WorkingDirectory=/opt/woxuanku
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8000
+Environment=LOCAL_BROWSER_COLLECT_ENABLED=false
+Environment=BACKUP_RETENTION_DAYS=14
+Environment=TRUST_PROXY=true
+ExecStart=/usr/bin/node /opt/woxuanku/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/woxuanku/data /opt/woxuanku/backups
+
+[Install]
+WantedBy=multi-user.target

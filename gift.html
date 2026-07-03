@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exclusive Gifts</title>
+    <link rel="icon" type="image/png" href="/assets/site-icon.png?v=20260618-2" />
+    <link rel="stylesheet" href="/gift.css?v=20260612-8" />
+  </head>
+  <body>
+    <header class="gift-header">
+      <span class="gift-logo">W</span>
+      <div>
+        <p>EXCLUSIVE GIFTS</p>
+        <h1>Choose Your Gift</h1>
+      </div>
+    </header>
+    <main>
+      <div class="gift-grid" id="giftGrid"></div>
+      <div class="gift-empty" id="giftEmpty" hidden>This gift link is invalid or has expired.</div>
+    </main>
+
+    <div class="claim-modal-backdrop" id="claimModal" hidden>
+      <section class="claim-modal" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+        <button class="claim-modal-close" id="closeClaimModal" type="button" aria-label="Close">×</button>
+        <p class="claim-eyebrow">GIFT CODE</p>
+        <h2 id="claimModalTitle">Enter Your Invitation Code</h2>
+        <div class="claim-product" id="claimProduct"></div>
+        <form id="claimForm">
+          <label>
+            <span>Invitation Code</span>
+            <input id="giftCode" name="giftCode" autocomplete="one-time-code" placeholder="10-character code" maxlength="10" required />
+          </label>
+          <p class="claim-notice">Each invitation code can be used once. Your selection cannot be changed after submission.</p>
+          <button class="confirm-claim-button" id="confirmClaimButton" type="submit">Confirm Gift Claim</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="gift-toast" id="giftToast"></div>
+    <script src="/gift.js?v=20260612-8"></script>
+  </body>
+</html>

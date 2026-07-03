@@ -1,0 +1,13 @@
+{
+  "name": "woxuanku",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地 Walmart 商品采集与管理工具",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --check b-order.js && node --check gift.js && node --check chrome-extension/background.js && node --check chrome-extension/popup.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

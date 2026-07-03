@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="B品下单产品列表" />
+    <title>B品下单</title>
+    <link rel="icon" type="image/png" href="/assets/site-icon.png?v=20260618-2" />
+    <link rel="stylesheet" href="/b-order.css?v=20260615-1" />
+  </head>
+  <body>
+    <div class="b-auth-screen" id="customerAuthScreen">
+      <section class="b-auth-card">
+        <span class="b-auth-logo">B</span>
+        <h1>B品下单</h1>
+        <div class="b-auth-tabs">
+          <button class="active" data-auth-tab="login" type="button">登录</button>
+          <button data-auth-tab="register" type="button">注册</button>
+        </div>
+        <form id="customerLoginForm">
+          <label><span>用户名</span><input id="customerLoginUsername" required /></label>
+          <label><span>密码</span><input id="customerLoginPassword" type="password" required /></label>
+          <button class="b-order-button" type="submit">登录</button>
+        </form>
+        <form id="customerRegisterForm" hidden>
+          <label><span>用户名 *</span><input id="registerUsername" required /></label>
+          <label><span>密码 *</span><input id="registerPassword" type="password" required minlength="6" /></label>
+          <label><span>公司名 *</span><input id="registerCompanyName" required /></label>
+          <label><span>电话 *</span><input id="registerPhone" required /></label>
+          <label><span>邀请码 *</span><input id="registerInvitationCode" required /></label>
+          <button class="b-order-button" type="submit">注册并登录</button>
+        </form>
+        <div class="b-auth-message" id="customerAuthMessage"></div>
+      </section>
+    </div>
+
+    <div id="customerApp" hidden>
+    <header class="b-header">
+      <div class="b-brand">
+        <span>B</span>
+        <div>
+          <p>CLIENT PORTAL</p>
+          <h1>B品下单</h1>
+        </div>
+      </div>
+      <nav class="b-page-nav">
+        <button class="active" type="button" data-customer-page="products">商品列表</button>
+        <button type="button" data-customer-page="orders">订单列表</button>
+        <button type="button" data-customer-page="finance">财务明细</button>
+      </nav>
+      <div class="b-header-meta">
+        <span id="customerCompanyName"></span>
+        <button id="openCustomerProfileButton" type="button">我的账号</button>
+        <button id="customerLogoutButton" type="button">退出</button>
+        <small>产品数据与产品列表实时同步</small>
+      </div>
+    </header>
+
+    <main>
+      <section id="customerProductsPage">
+      <section class="b-toolbar">
+        <div class="b-filters">
+          <div class="b-search">
+            <span>⌕</span>
+            <input id="productSearch" type="search" placeholder="搜索商品名称或 MSKU" />
+          </div>
+          <div class="b-price-filter">
+            <span>价格</span>
+            <div class="b-price-inputs">
+              <input id="minPrice" type="number" min="0" step="0.01" placeholder="最低价" />
+              <i>—</i>
+              <input id="maxPrice" type="number" min="0" step="0.01" placeholder="最高价" />
+            </div>
+            <div class="b-filter-buttons">
+              <button id="priceSearchButton" type="button">搜索</button>
+              <button id="resetFiltersButton" type="button">重置</button>
+            </div>
+          </div>
+        </div>
+        <div class="b-toolbar-actions">
+          <span class="b-toolbar-balance" id="customerToolbarBalance">余额 0.00</span>
+          <span id="productCount">正在读取...</span>
+          <span id="selectedCount">已选择 0 件</span>
+          <button class="b-order-button" id="openOrderModalButton" type="button">下单</button>
+          <button id="refreshProducts" type="button">↻ 刷新产品</button>
+        </div>
+      </section>
+
+      <section class="b-table-wrap">
+        <table class="b-table">
+          <thead>
+            <tr>
+              <th class="b-checkbox-cell"><input id="selectAllProducts" type="checkbox" /></th>
+              <th>主图</th>
+              <th>商品名称 · MSKU</th>
+              <th>价格</th>
+              <th>库存</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+        <div class="b-empty" id="emptyState" hidden>暂无可显示的产品。</div>
+      </section>
+      </section>
+
+      <section id="customerOrdersPage" hidden>
+        <div class="b-customer-orders-heading">
+          <div>
+            <p>MY ORDERS</p>
+            <h2>订单列表</h2>
+          </div>
+          <div class="b-customer-orders-actions">
+            <div class="b-order-search-bar">
+              <select id="customerOrderSearchField">
+                <option value="orderId">订单号</option>
+                <option value="amazonOrderNumber">亚马逊订单号</option>
+                <option value="asin">ASIN</option>
+                <option value="trackingNumber">物流单号</option>
+              </select>
+              <input id="customerOrderSearchInput" type="search" placeholder="输入搜索内容" />
+              <button id="customerOrderSearchButton" type="button">搜索</button>
+              <button id="customerOrderSearchResetButton" type="button">重置</button>
+            </div>
+            <div class="b-order-summary-card">
+              <small>订单数量</small>
+              <strong id="customerOrderTotalCount">0</strong>
+            </div>
+            <div class="b-order-summary-card pending">
+              <small>未完成订单</small>
+              <strong id="customerOrderPendingCount">0</strong>
+            </div>
+            <div class="b-balance-card">
+              <small>当前余额</small>
+              <strong id="customerOrderBalance">0.00</strong>
+            </div>
+            <button class="b-customer-refresh-button" id="refreshCustomerOrders" type="button">↻ 刷新订单</button>
+          </div>
+        </div>
+        <section class="b-table-wrap b-customer-orders-wrap">
+          <table class="b-customer-orders-table">
+            <tbody id="customerOrderTableBody"></tbody>
+          </table>
+          <div class="b-empty" id="customerOrdersEmpty" hidden>暂无订单。</div>
+        </section>
+      </section>
+
+      <section id="customerFinancePage" hidden>
+        <div class="b-customer-orders-heading b-finance-heading">
+          <div>
+            <p>MY POINTS</p>
+            <h2>财务明细</h2>
+            <span>积分比例 1:1，赠品订单处理完成后自动扣款。</span>
+          </div>
+          <button class="b-customer-refresh-button" id="refreshCustomerFinance" type="button">↻ 刷新财务</button>
+        </div>
+        <section class="b-finance-summary">
+          <div class="b-finance-card">
+            <small>当前积分余额</small>
+            <strong id="customerFinanceBalance">0.00</strong>
+          </div>
+          <div class="b-finance-card negative">
+            <small>累计扣款</small>
+            <strong id="customerFinanceDebit">0.00</strong>
+          </div>
+        </section>
+        <section class="b-table-wrap b-finance-wrap">
+          <table class="b-finance-table">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>类型</th>
+                <th>金额</th>
+                <th>操作前</th>
+                <th>操作后</th>
+                <th>关联订单</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody id="customerFinanceTableBody">
+              <tr><td colspan="7">暂无财务流水。</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+    </main>
+    </div>
+
+    <div class="b-modal-backdrop" id="orderModal" hidden>
+      <section class="b-modal">
+        <button class="b-modal-close" id="closeOrderModalButton" type="button">×</button>
+        <p class="b-modal-eyebrow">CREATE B ORDER</p>
+        <h2>B品下单</h2>
+        <div class="b-selected-product" id="selectedProductPreview"></div>
+        <form id="orderForm" novalidate>
+          <label>
+            <span>ASIN <b>*</b></span>
+            <input id="asinInput" required maxlength="20" placeholder="请输入 ASIN" />
+          </label>
+          <label>
+            <span>下单数量 <b>*</b></span>
+            <input id="quantityInput" type="number" required min="1" max="100000" step="1" value="1" />
+          </label>
+          <section class="b-review-section">
+            <div class="b-review-heading">
+              <div>
+                <strong>评论内容 <b>*</b></strong>
+                <small>使用 + / − 独立增加或删除评论</small>
+              </div>
+              <span id="reviewCount">1 条</span>
+            </div>
+            <div class="b-review-list" id="reviewList"></div>
+          </section>
+          <label>
+            <span>上传产品主图（可选）</span>
+            <input id="orderImageFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+          </label>
+          <div class="b-image-paste-box" id="orderImagePasteBox" tabindex="0">
+            <strong>也可以直接粘贴图片</strong>
+            <span>复制图片后，点击这里按 ⌘V / Ctrl+V 粘贴，原上传功能保留。</span>
+          </div>
+          <label>
+            <span>图片链接（可选）</span>
+            <input
+              id="orderImageUrlInput"
+              type="url"
+              maxlength="2000"
+              placeholder="https://example.com/product.jpg"
+            />
+          </label>
+          <div class="b-order-image-preview" id="orderImagePreview">暂无图片</div>
+          <div class="b-order-form-status" id="orderFormStatus"></div>
+          <div class="b-modal-actions">
+            <button type="button" id="cancelOrderButton">取消</button>
+            <button class="b-order-button" id="submitOrderButton" type="submit">确认下单</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="b-modal-backdrop" id="customerProfileModal" hidden>
+      <section class="b-modal b-profile-modal">
+        <button class="b-modal-close" id="closeCustomerProfileButton" type="button">×</button>
+        <p class="b-modal-eyebrow">MY ACCOUNT</p>
+        <h2>我的账号</h2>
+        <form id="customerProfileForm">
+          <label><span>用户名</span><input id="profileUsername" required /></label>
+          <label><span>公司名</span><input id="profileCompanyName" required /></label>
+          <label><span>电话</span><input id="profilePhone" required /></label>
+          <label><span>新密码</span><input id="profilePassword" type="password" minlength="6" placeholder="不修改请留空" /></label>
+          <div class="b-order-form-status" id="profileFormStatus"></div>
+          <div class="b-modal-actions">
+            <button type="button" id="cancelCustomerProfileButton">取消</button>
+            <button class="b-order-button" type="submit">保存账号信息</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="b-modal-backdrop" id="customerOrderEditModal" hidden>
+      <section class="b-modal b-profile-modal">
+        <button class="b-modal-close" id="closeCustomerOrderEditButton" type="button">×</button>
+        <p class="b-modal-eyebrow">EDIT ORDER</p>
+        <h2>修改收货信息</h2>
+        <form id="customerOrderEditForm">
+          <input id="customerOrderEditId" type="hidden" />
+          <label><span>收货人</span><input id="customerOrderEditRecipient" /></label>
+          <label><span>收货地址</span><textarea id="customerOrderEditAddress" rows="4"></textarea></label>
+          <label><span>联系电话</span><input id="customerOrderEditPhone" /></label>
+          <div class="b-order-form-status" id="customerOrderEditStatus"></div>
+          <div class="b-modal-actions">
+            <button type="button" id="cancelCustomerOrderEditButton">取消</button>
+            <button class="b-order-button" type="submit">确认修改</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="b-modal-backdrop" id="productDetailModal" hidden>
+      <section class="b-modal b-product-detail-modal">
+        <button class="b-modal-close" id="closeProductDetailButton" type="button">×</button>
+        <p class="b-modal-eyebrow">PRODUCT DETAILS</p>
+        <h2 id="detailProductTitle"></h2>
+        <div class="b-detail-gallery" id="detailProductGallery"></div>
+        <div class="b-detail-meta">
+          <strong id="detailProductMsku"></strong>
+          <span id="detailProductPrice"></span>
+        </div>
+        <p class="b-detail-description" id="detailProductDescription"></p>
+      </section>
+    </div>
+
+    <div class="b-toast" id="toast"></div>
+    <script src="/b-order.js?v=20260615-1"></script>
+  </body>
+</html>

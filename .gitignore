@@ -1,0 +1,14 @@
+__pycache__/
+.DS_Store
+node_modules/
+data/
+backups/
+.env
+.env.local
+*.log
+*.tar.gz
+local-dev-backups/
+stage1-release-backups/
+project.private.config.json
+miniprogram/project.private.config.json
+miniprogram-service/project.private.config.json

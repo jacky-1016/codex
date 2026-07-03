@@ -1,0 +1,3 @@
+.nav-grid button {
+  min-height: 78rpx;
+}

@@ -1,0 +1,246 @@
+:root {
+  color-scheme: light;
+  --gift-blue: #5c6cf2;
+  --gift-text: #202a3d;
+  --gift-muted: #748096;
+  --gift-line: #e5e9f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--gift-text);
+  background: #f7f8fb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+}
+.gift-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 36px 20px 28px;
+  text-align: left;
+}
+.gift-logo {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: white;
+  background: var(--gift-blue);
+  font-size: 25px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px #7783ff55;
+}
+.gift-header p { margin: 0 0 4px; color: #929caf; font-size: 10px; letter-spacing: .2em; }
+.gift-header h1 { margin: 0; font-size: 25px; }
+main { width: min(1160px, calc(100% - 32px)); margin: 0 auto 60px; }
+.gift-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+.gift-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--gift-line);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 28px rgba(35, 48, 78, .05);
+}
+.gift-gallery {
+  padding: 14px 14px 0;
+  background: #fff;
+}
+.gift-main-image {
+  height: 220px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: 12px;
+  color: #98a1b1;
+  background: #f8f9fb;
+}
+.gift-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gift-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.gift-thumbnails-placeholder { height: 56px; }
+.gift-thumbnail {
+  height: 46px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 3px;
+  border: 1px solid var(--gift-line);
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+}
+.gift-thumbnail.active {
+  border-color: var(--gift-blue);
+  box-shadow: 0 0 0 1px var(--gift-blue);
+}
+.gift-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+.gift-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
+}
+.gift-content h2 {
+  min-height: 45px;
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 15px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.claim-button {
+  margin-top: auto;
+  width: 100%;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: var(--gift-blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.claim-button:disabled {
+  background: #c8ced8;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+.gift-empty { padding: 80px; text-align: center; color: #8c97aa; }
+.claim-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(23, 31, 49, .48);
+}
+.claim-modal-backdrop[hidden] { display: none; }
+.claim-modal {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 24px 70px rgba(23, 31, 49, .24);
+}
+.claim-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  border: 0;
+  color: #8993a6;
+  background: transparent;
+  font-size: 26px;
+  cursor: pointer;
+}
+.claim-eyebrow {
+  margin: 0 0 5px;
+  color: #99a2b4;
+  font-size: 10px;
+  letter-spacing: .18em;
+}
+.claim-modal h2 { margin: 0 0 18px; font-size: 23px; }
+.claim-product {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f7f8fc;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.claim-product-images {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.claim-product img {
+  width: 100%;
+  height: 58px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 7px;
+  background: white;
+}
+#claimForm { display: grid; gap: 14px; }
+#claimForm label { display: grid; gap: 7px; color: #4c566b; font-size: 13px; }
+#claimForm input,
+#claimForm textarea {
+  width: 100%;
+  border: 1px solid #dce1ea;
+  border-radius: 8px;
+  padding: 11px 12px;
+  color: #27324a;
+  background: white;
+  font: inherit;
+  resize: vertical;
+}
+#claimForm input:focus,
+#claimForm textarea:focus {
+  outline: 2px solid #7783ff2e;
+  border-color: #7783ff;
+}
+.claim-notice {
+  margin: 0;
+  color: #a16b31;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.confirm-claim-button {
+  height: 46px;
+  border: 0;
+  border-radius: 9px;
+  color: white;
+  background: #7783ff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.confirm-claim-button:disabled { opacity: .65; cursor: wait; }
+.gift-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  color: white;
+  background: #263148;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: .2s;
+}
+.gift-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 600px) {
+  .gift-header { justify-content: flex-start; padding: 26px 18px 22px; }
+  .gift-header h1 { font-size: 21px; }
+  main { width: min(100% - 24px, 420px); }
+  .gift-grid { grid-template-columns: 1fr; gap: 14px; }
+  .gift-main-image { height: 210px; }
+  .gift-thumbnail { height: 42px; }
+  .claim-product-images { grid-template-columns: repeat(3, 1fr); }
+  .claim-modal { padding: 25px 20px 20px; }
+}

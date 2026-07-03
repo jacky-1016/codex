@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="card">
+    <view class="eyebrow">CUSTOMERS</view>
+    <view class="title">我的客户</view>
+    <view class="muted">查看客户余额，余额低时提醒客户充值。</view>
+  </view>
+  <view class="card">
+    <input value="{{query}}" placeholder="搜索客户名 / 用户名" bindinput="onSearchInput" />
+  </view>
+  <view class="card">
+    <view wx:if="{{!customers.length}}" class="empty">暂无客户</view>
+    <view wx:for="{{customers}}" wx:key="id" wx:if="{{!query || item.companyName.indexOf(query) >= 0 || item.username.indexOf(query) >= 0}}" class="list-row">
+      <view class="strong">{{item.companyName}}</view>
+      <view class="muted">用户名：{{item.username}}</view>
+      <view class="muted">电话：{{item.phone || "-"}}</view>
+      <view class="pill {{item.balance <= 20 ? 'warning' : ''}}">余额 {{item.balanceText}}</view>
+      <button wx:if="{{item.balance <= 20}}" class="ghost-btn small-btn" data-id="{{item.id}}" bindtap="copyReminder">复制充值提醒</button>
+    </view>
+  </view>
+</view>

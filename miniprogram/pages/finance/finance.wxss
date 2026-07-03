@@ -1,0 +1,42 @@
+.finance-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.balance {
+  flex: 0 0 auto;
+  color: #16845f;
+  font-size: 42rpx;
+  font-weight: 900;
+}
+
+.tx-type {
+  color: #172033;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.tx-amount-positive,
+.tx-amount-negative {
+  font-size: 34rpx;
+  font-weight: 900;
+}
+
+.tx-amount-positive {
+  color: #16845f;
+}
+
+.tx-amount-negative {
+  color: #c05d16;
+}
+
+.tx-line,
+.tx-remark {
+  margin-top: 16rpx;
+  color: #5f6a80;
+  font-size: 24rpx;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}

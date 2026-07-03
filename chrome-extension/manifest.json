@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "沃选库商品采集器",
+  "version": "1.4.3",
+  "description": "从当前 Walmart 商品页采集公开商品资料到本地沃选库。",
+  "permissions": ["activeTab", "scripting", "tabs", "storage", "alarms"],
+  "host_permissions": [
+    "https://www.walmart.com/*",
+    "http://127.0.0.1:8000/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_title": "采集到沃选库",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

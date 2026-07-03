@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="本地优选商品采集与管理工具" />
+    <title>沃选库 · 本地商品管理</title>
+    <link rel="icon" type="image/png" href="/assets/site-icon.png?v=20260618-2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=20260614-4" />
+  </head>
+  <body>
+    <div class="auth-screen" id="adminLoginScreen">
+      <form class="auth-card" id="adminLoginForm">
+        <span class="auth-logo">W</span>
+        <p id="adminLoginEyebrow">WOXUANKU ADMIN</p>
+        <h1 id="adminLoginTitle">沃选库用户登录</h1>
+        <label><span>用户名</span><input id="adminUsername" required autocomplete="username" /></label>
+        <label><span>密码</span><input id="adminPassword" type="password" required autocomplete="current-password" /></label>
+        <div class="auth-message" id="adminLoginMessage"></div>
+        <button class="button primary" type="submit">登录</button>
+        <small id="adminLoginHint">请使用管理员分配的后台账号登录。</small>
+      </form>
+    </div>
+
+    <div class="app-shell" id="adminApp" hidden>
+      <aside class="sidebar" hidden>
+        <a class="brand" href="#">
+          <span class="brand-mark">W</span>
+          <span>沃选库</span>
+        </a>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="products">
+            <span class="nav-icon">▦</span>商品库
+          </button>
+          <button class="nav-item" data-action="open-collector">
+            <span class="nav-icon">＋</span>采集商品
+          </button>
+          <button class="nav-item" data-action="open-batch">
+            <span class="nav-icon">≡</span>批量采集
+          </button>
+        </nav>
+
+        <div class="storage-card">
+          <div class="storage-icon">⌁</div>
+          <strong>本地存储</strong>
+          <p>商品资料与图片保存在本机 data 目录。</p>
+          <div class="storage-meter"><span id="storageMeter"></span></div>
+          <small id="storageText">0 件商品</small>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          数据已在本地保护
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="module-header">
+          <div class="module-brand">
+            <span>W</span>
+            <strong>沃选库</strong>
+          </div>
+          <nav class="module-nav">
+            <button class="module-nav-item active" data-module="dashboard">⌂ 仪表盘</button>
+            <button class="module-nav-item" data-module="products" data-hide-for-service data-hide-for-dispatcher data-hide-for-finance>▦ 产品列表</button>
+            <button class="module-nav-item" data-module="collector" data-hide-for-service data-hide-for-dispatcher data-hide-for-finance>＋ 产品采集</button>
+            <button class="module-nav-item" data-module="orders">☷ 赠品订单</button>
+            <button class="module-nav-item" data-module="bOrders">▤ B品订单</button>
+            <button class="module-nav-item" data-module="finance" data-finance-access>$ 财务管理</button>
+            <button class="module-nav-item" data-module="auditLogs" data-finance-access>◇ 操作日志</button>
+          </nav>
+          <div class="admin-user-actions">
+            <span id="adminUserName"></span>
+            <button class="button ghost" id="openAccountCenter">账号中心</button>
+            <button class="button ghost" id="adminLogoutButton">退出</button>
+          </div>
+        </header>
+
+        <section class="module-page dashboard-page active" id="dashboardModule">
+          <div class="module-title">
+            <div>
+              <p>BUSINESS DASHBOARD</p>
+              <h1>仪表盘</h1>
+            </div>
+            <button class="button primary" id="refreshDashboardButton" type="button">↻ 刷新数据</button>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="dashboard-card dashboard-total-card warning" data-dispatcher-only data-dispatcher-visible>
+              <small>未送出赠品</small>
+              <strong id="dashboardDispatcherUnsent">0</strong>
+              <span>邀请码未使用</span>
+            </article>
+            <article class="dashboard-card dashboard-total-card blue" data-dispatcher-only data-dispatcher-visible>
+              <small>待填亚马逊单号</small>
+              <strong id="dashboardDispatcherMissingAmazon">0</strong>
+              <span>已用邀请码未送出</span>
+            </article>
+            <article class="dashboard-card dashboard-total-card green" data-dispatcher-only data-dispatcher-visible>
+              <small>已送出订单</small>
+              <strong id="dashboardDispatcherSent">0</strong>
+              <span>已填写亚马逊单号</span>
+            </article>
+            <article class="dashboard-card dashboard-total-card" data-hide-for-service>
+              <small>产品总数</small>
+              <strong id="dashboardProductTotal">0</strong>
+              <span id="dashboardProductSub">有货 0 个 · 分类 0 个</span>
+            </article>
+            <article class="dashboard-card dashboard-total-card warning">
+              <small>赠品待处理</small>
+              <strong id="dashboardGiftPending">0</strong>
+              <span id="dashboardGiftSub">全部赠品订单 0 条</span>
+            </article>
+            <article class="dashboard-card dashboard-total-card blue">
+              <small>B品订单</small>
+              <strong id="dashboardBOrderTotal">0</strong>
+              <span id="dashboardBOrderSub">下单总数量 0</span>
+            </article>
+            <article class="dashboard-card dashboard-total-card green">
+              <small>客户积分余额</small>
+              <strong id="dashboardFinanceBalance">0.00</strong>
+              <span id="dashboardFinanceSub">充值 0.00 · 扣款 0.00</span>
+            </article>
+          </div>
+
+          <div class="dashboard-panels">
+            <article class="dashboard-panel" data-hide-for-service>
+              <div class="dashboard-panel-heading">
+                <div><p>PRODUCTS</p><h2>产品库情况</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="products">查看产品</button>
+              </div>
+              <div class="dashboard-metrics">
+                <div><span>平均价格</span><strong id="dashboardAveragePrice">$0.00</strong></div>
+                <div><span>有货产品</span><strong id="dashboardInStock">0</strong></div>
+                <div><span>自定义类目</span><strong id="dashboardCategoryCount">0</strong></div>
+              </div>
+              <div class="dashboard-recent" id="dashboardRecentProducts"></div>
+            </article>
+
+            <article class="dashboard-panel">
+              <div class="dashboard-panel-heading">
+                <div><p>GIFT ORDERS</p><h2>赠品订单情况</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="orders">查看赠品订单</button>
+              </div>
+              <div class="dashboard-metrics">
+                <div><span>今日领取</span><strong id="dashboardGiftToday">0</strong></div>
+                <div><span>已送出</span><strong id="dashboardGiftCompleted">0</strong></div>
+                <div><span>已扣积分订单</span><strong id="dashboardGiftChargedCount">0</strong></div>
+              </div>
+              <div class="dashboard-recent" id="dashboardRecentGiftOrders"></div>
+            </article>
+
+            <article class="dashboard-panel" data-finance-access>
+              <div class="dashboard-panel-heading">
+                <div><p>FINANCE</p><h2>财务概览</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="finance">查看财务</button>
+              </div>
+              <div class="dashboard-metrics">
+                <div><span>客户余额合计</span><strong id="dashboardFinanceTotalBalance">0.00</strong></div>
+                <div><span>累计充值</span><strong id="dashboardFinanceTotalRecharge">0.00</strong></div>
+                <div><span>累计扣款</span><strong id="dashboardFinanceTotalDebit">0.00</strong></div>
+              </div>
+              <div class="dashboard-recent" id="dashboardRecentFinance"></div>
+            </article>
+
+            <article class="dashboard-panel" data-admin-only>
+              <div class="dashboard-panel-heading">
+                <div><p>INVITATION CODES</p><h2>客服邀请码详情</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="invitations">查看邀请码</button>
+              </div>
+              <div class="dashboard-metrics">
+                <div><span>邀请码总数</span><strong id="dashboardInvitationTotal">0</strong></div>
+                <div><span>已注册</span><strong id="dashboardInvitationUsed">0</strong></div>
+                <div><span>未使用</span><strong id="dashboardInvitationUnused">0</strong></div>
+              </div>
+              <div class="dashboard-invitation-list" id="dashboardInvitationDetails"></div>
+            </article>
+
+            <article class="dashboard-panel" id="dashboardCustomerBalancePanel" hidden>
+              <div class="dashboard-panel-heading">
+                <div><p>CUSTOMER POINTS</p><h2>客户积分余额</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="finance" data-dashboard-balance-finance-button>查看财务</button>
+              </div>
+              <div class="dashboard-metrics">
+                <div><span>客户数量</span><strong id="dashboardBalanceCustomerCount">0</strong></div>
+                <div><span>低余额客户</span><strong id="dashboardLowBalanceCustomerCount">0</strong></div>
+                <div><span>最低余额</span><strong id="dashboardLowestBalance">0.00</strong></div>
+              </div>
+              <div class="dashboard-balance-list" id="dashboardCustomerBalances"></div>
+            </article>
+
+            <article class="dashboard-panel" data-service-only data-dispatcher-visible hidden>
+              <div class="dashboard-panel-heading">
+                <div><p>UNSENT GIFTS</p><h2>未送出赠品</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="bOrders">查看B品订单</button>
+              </div>
+              <div class="dashboard-asin-table-wrap">
+                <table class="dashboard-asin-table">
+                  <thead>
+                    <tr>
+                      <th>ASIN</th>
+                      <th>客户名</th>
+                      <th>未送出数量</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboardServiceUnsentAsinBody">
+                    <tr><td colspan="3">暂无未送出赠品。</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="dashboard-panel dashboard-panel-wide">
+              <div class="dashboard-panel-heading">
+                <div><p>B PRODUCT ORDERS</p><h2>B品订单情况</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="bOrders">查看B品订单</button>
+              </div>
+              <div class="dashboard-metrics four">
+                <div><span>下单总数量</span><strong id="dashboardBQuantity">0</strong></div>
+                <div><span>公司数量</span><strong id="dashboardBCompanyCount">0</strong></div>
+                <div><span>邀请码总数</span><strong id="dashboardGiftCodeTotal">0</strong></div>
+                <div><span>邀请码已使用</span><strong id="dashboardGiftCodeUsed">0</strong></div>
+              </div>
+              <div class="dashboard-recent" id="dashboardRecentBOrders"></div>
+            </article>
+
+            <article class="dashboard-panel dashboard-panel-wide" data-dispatcher-only data-dispatcher-visible>
+              <div class="dashboard-panel-heading">
+                <div><p>SENT GIFTS</p><h2>已送出订单</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="orders">查看赠品订单</button>
+              </div>
+              <div class="dashboard-recent" id="dashboardDispatcherSentOrders"></div>
+            </article>
+
+            <article class="dashboard-panel dashboard-panel-wide" data-dispatcher-only data-dispatcher-visible>
+              <div class="dashboard-panel-heading">
+                <div><p>MISSING AMAZON ORDER</p><h2>待填亚马逊单号</h2></div>
+                <button class="table-action-button" type="button" data-dashboard-jump="orders">查看赠品订单</button>
+              </div>
+              <div class="dashboard-recent" id="dashboardMissingAmazonOrders"></div>
+            </article>
+
+            <article class="dashboard-panel dashboard-panel-wide" data-service-only hidden>
+              <div class="dashboard-panel-heading">
+                <div><p>MY INVITATION CODES</p><h2>我的客户邀请码</h2></div>
+                <button class="table-action-button" type="button" id="dashboardGenerateInvitationButton">生成邀请码</button>
+              </div>
+              <p class="dashboard-empty">客户用这里生成的邀请码注册后，会自动归到当前客服名下。</p>
+              <div class="generated-result" id="dashboardInvitationResult"></div>
+              <div class="invitation-list" id="dashboardInvitationList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="module-page list-page" id="productsModule">
+          <div class="sku-search-bar">
+            <label for="searchInput">SKU编号</label>
+            <textarea id="searchInput" rows="2" placeholder="输入一个或多个 SKU，空格、逗号或换行分隔"></textarea>
+            <div class="product-price-filter">
+              <span>价格</span>
+              <input id="productMinPrice" type="number" min="0" step="0.01" placeholder="最低价" />
+              <i>-</i>
+              <input id="productMaxPrice" type="number" min="0" step="0.01" placeholder="最高价" />
+            </div>
+            <button class="list-button search" id="skuSearchButton">⌕ 搜索</button>
+            <button class="list-button reset" id="resetSearchButton">↻ 重置</button>
+          </div>
+
+          <div class="list-actions">
+            <button class="list-button add" data-action="open-collector">＋ 新增</button>
+            <button class="list-button modify" id="modifySelectedButton" data-admin-only>✎ 修改</button>
+            <button class="list-button delete" id="deleteSelectedButton" data-admin-only>♧ 删除</button>
+            <button class="list-button export" id="exportButton">↓ 导出</button>
+            <button class="list-button import" data-action="open-batch">↑ 导入</button>
+            <button class="list-button share" id="shareGiftButton">⌯ 生成赠品图片</button>
+            <span class="product-total-count" id="productTotalCount">共 0 个产品</span>
+            <span class="selection-count" id="selectionCount">正在读取商品...</span>
+          </div>
+
+          <div class="product-table-wrap">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th class="checkbox-cell"><input id="selectAllProducts" type="checkbox" /></th>
+                  <th>主图</th>
+                  <th>商品名称</th>
+                  <th>SKU编码</th>
+                  <th>MSKU</th>
+                  <th>分类</th>
+                  <th>价格(USD)</th>
+                  <th>来源</th>
+                  <th>库存状态</th>
+                  <th>备注</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-illustration">□</div>
+            <h2>还没有找到商品</h2>
+            <p>请添加商品，或重置搜索条件。</p>
+            <button class="button primary" data-action="open-collector">开始采集</button>
+          </div>
+        </section>
+
+        <section class="module-page collector-page" id="collectorModule">
+          <div class="module-title">
+            <div>
+              <p>PRODUCT COLLECTOR</p>
+              <h1>产品采集</h1>
+            </div>
+          </div>
+          <div class="collector-options">
+            <article class="collector-option">
+              <span class="collector-option-icon">＋</span>
+              <h2>单个产品采集</h2>
+              <p>输入一个 Walmart SKU，打开采集和编辑流程。</p>
+              <button class="button primary" data-action="open-collector">采集单个商品</button>
+            </article>
+            <article class="collector-option">
+              <span class="collector-option-icon">≡</span>
+              <h2>批量产品采集</h2>
+              <p>每批最多 50 个 SKU，支持进度查看、停止和失败重试。</p>
+              <button class="button primary" data-action="open-batch">创建批量任务</button>
+            </article>
+            <article class="collector-option">
+              <span class="collector-option-icon">⌁</span>
+              <h2>Chrome 页面采集</h2>
+              <p>在普通 Chrome 商品页使用采集扩展，减少重复人工验证。</p>
+              <button class="button ghost" id="extensionHelpButton">查看使用说明</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="module-page orders-page" id="ordersModule">
+          <div class="module-title">
+            <div>
+              <p>GIFT ORDERS</p>
+              <h1>赠品订单</h1>
+            </div>
+          </div>
+          <div class="order-summary">
+            <div><strong id="orderTotalCount">0</strong><small>全部订单</small></div>
+            <div><strong id="orderPendingCount">0</strong><small>待处理</small></div>
+            <div><strong id="orderTodayCount">0</strong><small>今日领取</small></div>
+            <button class="button primary order-refresh-button" id="refreshOrdersButton" type="button">↻ 刷新订单</button>
+          </div>
+          <div class="order-batch-actions">
+            <div class="gift-order-action-group">
+              <span id="selectedGiftOrderCount">已选择 0 条</span>
+              <button class="button ghost" id="batchCompleteOrdersButton" type="button">批量标记已处理</button>
+              <button class="button ghost" id="exportGiftOrdersButton" type="button">导出</button>
+            </div>
+            <section class="order-search-bar inline-order-search gift-order-search-inline">
+              <input id="giftOrderSearchInput" type="search" placeholder="搜索赠品订单：除图片外的所有字段" />
+              <button class="button primary" id="giftOrderSearchButton" type="button">搜索</button>
+              <button class="button ghost" id="giftOrderSearchResetButton" type="button">重置</button>
+            </section>
+          </div>
+          <div class="order-table-wrap">
+            <table class="order-table">
+              <colgroup>
+                <col class="col-check" />
+                <col class="col-order-id" />
+                <col class="col-image" />
+                <col class="col-asin" />
+                <col class="col-image" />
+                <col class="col-title" />
+                <col class="col-sku" />
+                <col class="col-price" />
+                <col class="col-company" />
+                <col class="col-gift-code" />
+                <col class="col-amazon" />
+                <col class="col-tracking" />
+                <col class="col-channel" />
+                <col class="col-recipient" />
+                <col class="col-address" />
+                <col class="col-phone" />
+                <col class="col-time" />
+                <col class="col-status" />
+                <col class="col-action" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="order-checkbox-cell"><input id="selectAllGiftOrders" type="checkbox" /></th>
+                  <th>订单编号</th>
+                  <th>主图</th>
+                  <th>ASIN</th>
+                  <th>商品图片</th>
+                  <th>商品名称</th>
+                  <th id="giftOrderSkuHeader">SKU</th>
+                  <th>价格</th>
+                  <th>公司名</th>
+                  <th>MSKU</th>
+                  <th>亚马逊订单号</th>
+                  <th>物流单号</th>
+                  <th>渠道</th>
+                  <th>收货人</th>
+                  <th>收货地址</th>
+                  <th>联系电话</th>
+                  <th>领取时间</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="orderTableBody"></tbody>
+            </table>
+            <div class="orders-empty" id="ordersEmpty" hidden>暂时还没有赠品领取订单。</div>
+          </div>
+        </section>
+
+        <section class="module-page orders-page" id="bOrdersModule">
+          <div class="module-title">
+            <div>
+              <p>B PRODUCT ORDERS</p>
+              <h1>B品订单</h1>
+            </div>
+            <button class="button ghost" id="refreshBOrdersButton" type="button">↻ 刷新订单</button>
+          </div>
+          <div class="b-order-toolbar">
+            <div class="order-summary b-order-summary-inline">
+              <div><strong id="bOrderTotalCount">0</strong><small>全部订单</small></div>
+              <div><strong id="bOrderQuantityCount">0</strong><small>下单总数量</small></div>
+            </div>
+            <section class="order-search-bar inline-order-search b-order-search-inline">
+              <input id="bOrderSearchInput" type="search" placeholder="搜索 B品订单：订单号 / 公司名 / ASIN" />
+              <button class="button primary" id="bOrderSearchButton" type="button">搜索</button>
+              <button class="button ghost" id="bOrderSearchResetButton" type="button">重置</button>
+              <button class="button ghost" id="exportBOrdersButton" type="button">导出</button>
+            </section>
+          </div>
+          <div class="order-table-wrap">
+            <table class="order-table b-order-admin-table">
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>ASIN</th>
+                  <th>公司名</th>
+                  <th>主图</th>
+	                  <th>MSKU</th>
+	                  <th>数量</th>
+	                  <th>赠品 MSKU</th>
+	                  <th>评论内容</th>
+	                  <th>生成赠品图片</th>
+	                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="bOrderTableBody"></tbody>
+            </table>
+            <div class="orders-empty" id="bOrdersEmpty" hidden>暂时还没有 B品订单。</div>
+          </div>
+        </section>
+
+        <section class="module-page account-page" id="selfAccountModule">
+          <div class="module-title"><div><p>ACCOUNT CENTER</p><h1>我的账号</h1></div></div>
+          <nav class="account-page-tabs">
+            <button class="active" data-account-module="selfAccount">我的账号</button>
+            <button data-account-module="staffUsers" data-admin-only>用户管理</button>
+            <button data-account-module="customerAccounts" data-admin-only>客户管理</button>
+            <button data-account-module="invitations" data-admin-only>B 品客户邀请码</button>
+          </nav>
+          <div class="account-page-content narrow">
+            <div class="account-action-card" data-hide-for-service data-hide-for-dispatcher data-hide-for-finance>
+              <div class="account-section-heading"><span class="account-section-icon">采</span><div><h3>本地采集器连接</h3><p>采集器使用独立密钥同步商品，不需要管理员密码。</p></div></div>
+              <label class="account-field"><span>采集密钥</span><input id="collectorKeyDisplay" readonly /></label>
+              <div class="collector-key-actions">
+                <button class="button primary" id="copyCollectorKeyButton" type="button">复制采集密钥</button>
+                <button class="button ghost" id="regenerateCollectorKeyButton" type="button">重新生成</button>
+              </div>
+            </div>
+            <div class="account-action-card">
+              <div class="account-section-heading">
+                <span class="account-section-icon">我</span>
+                <div><h3 id="selfAccountTitle">我的账号</h3><p id="selfAccountHint">当前权限：<strong id="selfRoleLabel"></strong>。保存后需要重新登录。</p></div>
+              </div>
+              <label class="account-field" data-self-profile-field><span>用户名</span><input id="selfUsername" /></label>
+              <label class="account-field" data-self-profile-field><span>员工姓名</span><input id="selfEmployeeName" /></label>
+              <label class="account-field"><span>新密码</span><input id="selfPassword" type="password" minlength="6" placeholder="不修改请留空" /></label>
+              <button class="button primary account-full-button" id="saveSelfProfileButton" type="button">保存修改</button>
+            </div>
+            <div class="account-action-card" data-superadmin-only>
+              <h3>最高管理员密码</h3>
+              <p>生成新密码后，admin 的旧密码立即失效。</p>
+              <button class="button ghost account-full-button" id="generateAdminCredentials" type="button">生成 admin 新密码</button>
+              <div class="generated-result" id="adminCredentialsResult"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-page account-page" id="staffUsersModule" data-admin-only>
+          <div class="module-title"><div><p>STAFF USERS</p><h1>用户管理</h1></div></div>
+          <nav class="account-page-tabs">
+            <button data-account-module="selfAccount">我的账号</button><button class="active" data-account-module="staffUsers">用户管理</button><button data-account-module="customerAccounts">客户管理</button><button data-account-module="invitations">B 品客户邀请码</button>
+          </nav>
+          <div class="account-page-content">
+            <div class="account-action-card">
+              <div class="account-section-heading"><span class="account-section-icon">加</span><div><h3>添加用户</h3><p>添加后台员工并设置用户或管理员权限。</p></div></div>
+              <div class="add-user-grid">
+                <label class="account-field"><span>用户名</span><input id="newStaffUsername" placeholder="2-30位，支持中文/字母/数字/下划线" /></label>
+                <label class="account-field"><span>密码</span><input id="newStaffPassword" type="password" placeholder="至少6位" /></label>
+                <label class="account-field"><span>员工姓名</span><input id="newStaffEmployeeName" placeholder="员工显示名称" /></label>
+                <label class="account-field"><span>权限</span><select id="newStaffRole"><option value="user">用户</option><option value="service">客服</option><option value="dispatcher">放单员</option><option value="admin">管理员</option></select></label>
+              </div>
+              <div class="account-inline-status" id="newStaffStatus"></div>
+              <button class="button primary account-full-button" id="addStaffUserButton" type="button">添加用户</button>
+            </div>
+            <div class="account-action-card">
+              <div class="account-section-heading"><span class="account-section-icon">员</span><div><h3>用户列表</h3><p>管理后台员工的资料、角色和密码。</p></div></div>
+              <div class="staff-management-list" id="staffManagementList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-page account-page" id="customerAccountsModule" data-admin-only>
+          <div class="module-title"><div><p>CUSTOMERS</p><h1>客户管理</h1></div></div>
+          <nav class="account-page-tabs">
+            <button data-account-module="selfAccount">我的账号</button><button data-account-module="staffUsers">用户管理</button><button class="active" data-account-module="customerAccounts">客户管理</button><button data-account-module="invitations">B 品客户邀请码</button>
+          </nav>
+          <div class="account-page-content">
+            <div class="account-action-card">
+              <div class="account-section-heading"><span class="account-section-icon customer">客</span><div><h3>客户列表</h3><p>重置客户密码或删除账号，历史订单会继续保留。</p></div></div>
+              <div class="customer-management-list" id="customerManagementList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-page account-page" id="invitationsModule" data-admin-only>
+          <div class="module-title"><div><p>INVITATION CODES</p><h1>B 品客户邀请码</h1></div></div>
+          <nav class="account-page-tabs">
+            <button data-account-module="selfAccount">我的账号</button><button data-account-module="staffUsers">用户管理</button><button data-account-module="customerAccounts">客户管理</button><button class="active" data-account-module="invitations">B 品客户邀请码</button>
+          </nav>
+          <div class="account-page-content narrow">
+            <div class="account-action-card">
+              <div class="account-section-heading"><span class="account-section-icon invite">邀</span><div><h3>邀请码管理</h3><p>每个邀请码只能注册一次。</p></div></div>
+              <button class="button primary account-full-button" id="generateInvitationButton" type="button">生成新邀请码</button>
+              <div class="generated-result" id="invitationResult"></div>
+              <div class="invitation-list" id="invitationList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-page account-page" id="financeModule" data-finance-access>
+          <div class="module-title"><div><p>FINANCE</p><h1>财务管理</h1></div></div>
+          <div class="account-page-content">
+            <div class="account-action-card" data-recharge-access>
+              <div class="account-section-heading">
+                <span class="account-section-icon">$</span>
+                <div><h3>客户积分充值</h3><p>线下转账确认后，由最高管理员或财务给客户充值积分。1 积分 = 1 USD。</p></div>
+              </div>
+              <div class="add-user-grid">
+                <label class="account-field"><span>客户</span><select id="financeRechargeCustomer"></select></label>
+                <label class="account-field"><span>充值积分</span><input id="financeRechargeAmount" type="number" min="0.01" step="0.01" placeholder="例如 100" /></label>
+                <label class="account-field"><span>备注</span><input id="financeRechargeRemark" placeholder="例如 银行转账 / 微信转账" /></label>
+                <label class="account-field">
+                  <span>转账截图</span>
+                  <input id="financeRechargeProofInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                </label>
+              </div>
+              <div class="finance-proof-preview" id="financeRechargeProofPreview">未上传转账截图</div>
+              <button class="button primary account-full-button" id="financeRechargeButton" type="button">确认充值</button>
+            </div>
+
+            <div class="account-action-card">
+              <div class="account-section-heading">
+                <span class="account-section-icon customer">余</span>
+                <div><h3>客户余额</h3><p>余额用于赠品订单处理完成时自动扣款。</p></div>
+                <button class="button ghost finance-export-button" id="exportFinanceCustomersButton" data-finance-export-access type="button">导出余额</button>
+              </div>
+              <div class="finance-table-wrap">
+                <table class="finance-table">
+                  <thead><tr><th>公司名</th><th>客户账号</th><th>余额</th><th>累计充值</th><th>累计扣款</th><th>更新时间</th></tr></thead>
+                  <tbody id="financeCustomerBody"><tr><td colspan="6">暂无客户余额。</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="account-action-card">
+              <div class="account-section-heading">
+                <span class="account-section-icon invite">流</span>
+                <div><h3>财务流水</h3><p>充值和赠品扣款都会生成不可删除流水。</p></div>
+                <button class="button ghost finance-export-button" id="exportFinanceTransactionsButton" data-finance-export-access type="button">导出流水</button>
+              </div>
+              <div class="finance-reconcile-panel">
+                <div class="finance-filter-grid">
+                  <label class="account-field">
+                    <span>客户</span>
+                    <select id="financeFilterCustomer">
+                      <option value="">全部客户</option>
+                    </select>
+                  </label>
+                  <label class="account-field">
+                    <span>类型</span>
+                    <select id="financeFilterType">
+                      <option value="">全部类型</option>
+                      <option value="recharge">充值</option>
+                      <option value="gift-debit">赠品扣款</option>
+                    </select>
+                  </label>
+                  <label class="account-field">
+                    <span>开始日期</span>
+                    <input id="financeFilterStart" type="date" />
+                  </label>
+                  <label class="account-field">
+                    <span>结束日期</span>
+                    <input id="financeFilterEnd" type="date" />
+                  </label>
+                  <label class="account-field finance-filter-keyword">
+                    <span>搜索</span>
+                    <input id="financeFilterKeyword" placeholder="订单号 / ASIN / MSKU / 备注" />
+                  </label>
+                  <div class="finance-filter-actions">
+                    <button class="button primary" id="financeFilterApplyButton" type="button">筛选</button>
+                    <button class="button ghost" id="financeFilterResetButton" type="button">重置</button>
+                  </div>
+                </div>
+                <div class="finance-reconcile-summary">
+                  <div><span>记录条数</span><strong id="financeSummaryCount">0</strong></div>
+                  <div><span>充值合计</span><strong class="finance-positive" id="financeSummaryRecharge">0.00</strong></div>
+                  <div><span>扣款合计</span><strong class="finance-negative" id="financeSummaryDebit">0.00</strong></div>
+                  <div><span>净变动</span><strong id="financeSummaryNet">0.00</strong></div>
+                </div>
+              </div>
+              <div class="finance-table-wrap">
+                <table class="finance-table">
+                  <thead><tr><th>时间</th><th>类型</th><th>公司名</th><th>金额</th><th>操作前</th><th>操作后</th><th>关联订单</th><th>凭证</th><th>操作人</th><th>备注</th></tr></thead>
+                  <tbody id="financeTransactionBody"><tr><td colspan="10">暂无财务流水。</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-page account-page" id="auditLogsModule" data-finance-access>
+          <div class="module-title"><div><p>AUDIT LOGS</p><h1>操作日志</h1></div></div>
+          <div class="account-page-content">
+            <div class="account-action-card">
+              <div class="account-section-heading">
+                <span class="account-section-icon invite">记</span>
+                <div><h3>关键操作记录</h3><p>记录充值、订单处理、账号管理、邀请码等关键动作。</p></div>
+                <button class="button ghost finance-export-button" id="refreshAuditLogsButton" type="button">刷新日志</button>
+              </div>
+              <div class="finance-table-wrap">
+                <table class="finance-table audit-log-table">
+                  <thead><tr><th>时间</th><th>操作</th><th>操作人</th><th>对象</th><th>摘要</th><th>IP</th></tr></thead>
+                  <tbody id="auditLogBody"><tr><td colspan="6">暂无操作日志。</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="collectorModal" hidden>
+      <section class="modal collector-modal" role="dialog" aria-modal="true" aria-labelledby="collectorTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">NEW PRODUCT</p>
+        <h2 id="collectorTitle">通过 SKU 采集商品</h2>
+        <p class="modal-intro">自动浏览器可能反复触发验证。推荐在普通 Chrome 打开商品页，通过“沃选库商品采集器”扩展一键保存；也可继续尝试 SKU 自动采集。</p>
+
+        <form id="collectorForm">
+          <label class="field">
+            <span>Walmart SKU <b>*</b></span>
+            <div class="sku-input">
+              <span>SKU</span>
+              <input id="skuInput" required autocomplete="off" placeholder="例如：123456789" />
+            </div>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="button ghost" data-action="close-modal">取消</button>
+            <button type="submit" class="button primary" id="collectButton">采集并编辑 →</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="batchModal" hidden>
+      <section class="modal batch-modal" role="dialog" aria-modal="true" aria-labelledby="batchTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">BATCH COLLECTOR</p>
+        <h2 id="batchTitle">批量采集队列</h2>
+        <p class="modal-intro">每行输入一个 Walmart SKU，单批最多 50 个。创建后，请点击 Chrome 工具栏中的“沃选库商品采集器”开始执行。</p>
+
+        <form id="batchForm">
+          <label class="field">
+            <span>SKU 列表 <b>*</b> <small id="batchSkuCount">0 / 50</small></span>
+            <textarea id="batchSkuInput" rows="9" required placeholder="123456789&#10;987654321&#10;每行一个 SKU"></textarea>
+          </label>
+          <div class="batch-options">
+            <label class="field">
+              <span>最短间隔（秒）</span>
+              <input id="batchMinDelay" type="number" min="5" max="60" value="8" />
+            </label>
+            <label class="field">
+              <span>最长间隔（秒）</span>
+              <input id="batchMaxDelay" type="number" min="5" max="90" value="15" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="button ghost" data-action="close-modal">取消</button>
+            <button type="submit" class="button primary">创建批量任务</button>
+          </div>
+        </form>
+
+        <div class="batch-status" id="batchStatus" hidden>
+          <div class="batch-status-heading">
+            <div>
+              <strong id="batchStatusText">等待开始</strong>
+              <small id="batchProgressText">0 / 0</small>
+            </div>
+            <span class="local-badge" id="batchStateBadge">待处理</span>
+          </div>
+          <div class="batch-progress"><span id="batchProgressBar"></span></div>
+          <div class="batch-metrics">
+            <div><strong id="batchPendingCount">0</strong><small>待处理</small></div>
+            <div><strong id="batchSuccessCount">0</strong><small>成功</small></div>
+            <div><strong id="batchFailedCount">0</strong><small>失败</small></div>
+          </div>
+          <div class="batch-current" id="batchCurrent"></div>
+          <div class="form-actions">
+            <button class="button ghost" id="batchNewButton" type="button">新建任务</button>
+            <button class="button ghost" id="batchRetryButton" type="button">重试失败项</button>
+            <button class="button primary" id="batchResumeButton" type="button" hidden>继续任务</button>
+            <button class="button danger" id="batchStopButton" type="button">停止任务</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="editorModal" hidden>
+      <section class="modal editor-modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <div class="editor-heading">
+          <div>
+            <p class="eyebrow">LOCAL EDITOR</p>
+            <h2 id="editorTitle">编辑商品资料</h2>
+          </div>
+          <span class="local-badge">仅本地保存</span>
+        </div>
+
+        <form id="editorForm">
+          <input id="editId" type="hidden" />
+          <div class="editor-layout">
+            <div class="image-panel">
+              <div class="image-preview" id="imagePreview">
+                <span>添加商品图片</span>
+              </div>
+              <label class="field">
+                <span>图片地址</span>
+                <input id="imageInput" type="url" placeholder="https://..." />
+              </label>
+            </div>
+            <div class="editor-fields">
+              <div class="field-row">
+                <label class="field">
+                  <span>SKU <b>*</b></span>
+                  <input id="editSku" required />
+                </label>
+                <label class="field">
+                  <span>价格（USD）</span>
+                  <input id="priceInput" type="number" min="0" step="0.01" placeholder="0.00" />
+                </label>
+              </div>
+              <label class="field">
+                <span>商品标题 <b>*</b></span>
+                <input id="titleInput" required placeholder="输入商品标题" />
+              </label>
+              <label class="field">
+                <span>自定义类目</span>
+                <input id="categoryInput" maxlength="100" placeholder="例如：家居用品、厨房用品" />
+              </label>
+              <label class="field">
+                <span>商品描述</span>
+                <textarea id="descriptionInput" rows="7" placeholder="输入商品卖点、规格和描述..."></textarea>
+              </label>
+            </div>
+          </div>
+          <div class="form-actions split-actions">
+            <button type="button" class="button danger" id="deleteButton">删除商品</button>
+            <div>
+              <button type="button" class="button ghost" data-action="close-modal">取消</button>
+              <button type="submit" class="button primary">保存到本地</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="detailModal" hidden>
+      <section class="modal detail-modal" role="dialog" aria-modal="true">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <div id="detailContent"></div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="giftOrderEditorModal" hidden>
+      <section class="modal order-editor-modal" role="dialog" aria-modal="true" aria-labelledby="giftOrderEditorTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">GIFT ORDER</p>
+        <h2 id="giftOrderEditorTitle">修改赠品订单</h2>
+        <form id="giftOrderEditorForm">
+          <input id="giftOrderEditId" type="hidden" />
+          <label class="field"><span>收货人</span><input id="giftOrderRecipient" required /></label>
+          <label class="field"><span>收货地址</span><textarea id="giftOrderAddress" rows="3" required></textarea></label>
+          <div class="field-row">
+            <label class="field"><span>联系电话</span><input id="giftOrderPhone" required /></label>
+            <label class="field"><span>状态</span><select id="giftOrderStatus"><option value="pending">待处理</option><option value="completed">已处理</option></select></label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="button ghost" data-action="close-modal">取消</button>
+            <button type="submit" class="button primary">保存修改</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="bOrderEditorModal" hidden>
+      <section class="modal order-editor-modal" role="dialog" aria-modal="true" aria-labelledby="bOrderEditorTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">B PRODUCT ORDER</p>
+        <h2 id="bOrderEditorTitle">修改 B 品订单</h2>
+        <form id="bOrderEditorForm">
+          <input id="bOrderEditId" type="hidden" />
+          <label class="field"><span>订单号</span><input id="bOrderNumber" disabled /></label>
+          <label class="field"><span>ASIN</span><input id="bOrderAsin" minlength="5" maxlength="20" required /></label>
+	          <div class="field-row">
+	            <label class="field"><span>公司名</span><input id="bOrderCompany" required /></label>
+	            <label class="field"><span>数量</span><input id="bOrderQuantity" type="number" min="1" max="100000" required /></label>
+	          </div>
+	          <label class="field">
+	            <span>MSKU（手动填写，最多 10 个）</span>
+	            <textarea id="bOrderMskuText" rows="3" placeholder="例如：MD00876、MD67015、MD97632"></textarea>
+	          </label>
+	          <div class="form-actions">
+            <button type="button" class="button ghost" data-action="close-modal">取消</button>
+            <button type="submit" class="button primary">保存修改</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="bOrderImageModal" hidden>
+      <section class="modal b-order-image-modal" role="dialog" aria-modal="true" aria-labelledby="bOrderImageTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">ORDER IMAGE</p>
+        <h2 id="bOrderImageTitle">B 品订单主图</h2>
+        <div class="b-order-large-image">
+          <img id="bOrderLargeImage" alt="B 品订单主图" />
+        </div>
+        <p class="b-order-image-number" id="bOrderImageNumber"></p>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="bOrderReviewsModal" hidden>
+      <section class="modal b-order-reviews-modal" role="dialog" aria-modal="true" aria-labelledby="bOrderReviewsTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">ORDER REVIEWS</p>
+        <h2 id="bOrderReviewsTitle">评论内容</h2>
+        <div class="review-modal-toolbar">
+          <span id="bOrderReviewsCount">0 条评论</span>
+          <button class="button primary" id="copyAllBOrderReviewsButton" type="button">复制全部评论</button>
+        </div>
+        <div class="b-order-review-list" id="bOrderReviewsList"></div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="bOrderGiftCodesModal" hidden>
+      <section class="modal b-order-reviews-modal" role="dialog" aria-modal="true" aria-labelledby="bOrderGiftCodesTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">GIFT CODES</p>
+        <h2 id="bOrderGiftCodesTitle">邀请码</h2>
+        <div class="review-modal-toolbar">
+          <span id="bOrderGiftCodesCount">0 个邀请码</span>
+          <button class="button ghost" id="addBOrderGiftCodeButton" type="button">新增邀请码</button>
+          <button class="button primary" id="copyAllBOrderGiftCodesButton" type="button">复制全部邀请码</button>
+        </div>
+        <div class="b-order-review-list" id="bOrderGiftCodesList"></div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="exportOrdersModal" hidden>
+      <section class="modal export-orders-modal" role="dialog" aria-modal="true" aria-labelledby="exportOrdersTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">EXPORT</p>
+        <h2 id="exportOrdersTitle">选择导出字段</h2>
+        <p class="modal-intro" id="exportOrdersIntro">按当前搜索结果导出。</p>
+        <input id="exportOrdersType" type="hidden" />
+        <div class="export-field-grid" id="exportFieldGrid"></div>
+        <div class="form-actions">
+          <button type="button" class="button ghost" data-action="close-modal">取消</button>
+          <button type="button" class="button primary" id="confirmExportOrdersButton">导出 CSV</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="giftImageModal" hidden>
+      <section class="modal gift-image-modal" role="dialog" aria-modal="true" aria-labelledby="giftImageTitle">
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
+        <p class="eyebrow">GIFT IMAGE</p>
+        <h2 id="giftImageTitle">赠品图片已生成</h2>
+        <p class="modal-intro">最多展示 10 个 MSKU 的主图，可直接复制图片发给买手。</p>
+        <div class="gift-image-preview"><img id="giftImagePreview" alt="赠品长图预览" /></div>
+        <div class="form-actions">
+          <button class="button ghost" id="downloadGiftImageButton" type="button">下载图片</button>
+          <button class="button primary" id="copyGiftImageButton" type="button">复制图片</button>
+          <button class="button primary" data-action="close-modal">完成</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js?v=20260614-10"></script>
+  </body>
+</html>

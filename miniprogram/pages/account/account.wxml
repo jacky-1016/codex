@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="card">
+    <view class="eyebrow">ACCOUNT</view>
+    <view class="title">我的账号</view>
+    <view class="muted">查看当前登录客户信息。</view>
+  </view>
+
+  <view class="card info-card">
+    <view><text>用户名</text><text>{{customer.username}}</text></view>
+    <view><text>公司名</text><text>{{customer.companyName}}</text></view>
+    <view><text>电话</text><text>{{customer.phone}}</text></view>
+    <view><text>余额</text><text>{{balanceText}}</text></view>
+  </view>
+
+  <button class="danger-btn" bindtap="logout">退出登录</button>
+</view>

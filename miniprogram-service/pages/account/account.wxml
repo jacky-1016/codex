@@ -1,0 +1,33 @@
+<view class="page">
+  <view class="card">
+    <view class="eyebrow">ACCOUNT</view>
+    <view class="title">我的账号</view>
+    <view class="muted">查看当前客服账号。</view>
+  </view>
+
+  <view class="card grid">
+    <view><text class="muted">用户名</text><view class="strong">{{user.username}}</view></view>
+    <view><text class="muted">姓名</text><view class="strong">{{user.employeeName || "-"}}</view></view>
+    <view><text class="muted">角色</text><view class="strong">{{user.role}}</view></view>
+  </view>
+
+  <view class="card">
+    <view class="invite-head">
+      <view>
+        <view class="strong">邀请码</view>
+        <view class="muted">生成的邀请码会归属当前客服。</view>
+      </view>
+      <button class="primary-btn invite-create-btn" loading="{{creating}}" bindtap="createInvitation">生成</button>
+    </view>
+    <view wx:if="{{!invitations.length}}" class="empty">暂无邀请码</view>
+    <view wx:for="{{invitations}}" wx:key="code" class="list-row invitation-row">
+      <view>
+        <view class="strong">{{item.code}}</view>
+        <view class="muted">{{item.used ? "已使用" : "未使用"}} {{item.usedByCompanyName ? "· " + item.usedByCompanyName : ""}}</view>
+      </view>
+      <button class="ghost-btn copy-btn" data-code="{{item.code}}" bindtap="copyCode">复制</button>
+    </view>
+  </view>
+
+  <button class="danger-btn" bindtap="logout">退出登录</button>
+</view>

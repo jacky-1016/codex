@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="card finance-hero">
+    <view>
+      <view class="eyebrow">POINTS</view>
+      <view class="title">财务明细</view>
+      <view class="muted">积分比例 1:1，赠品订单处理完成后自动扣款。</view>
+    </view>
+    <view class="balance">{{balanceText}}</view>
+  </view>
+
+  <view wx:if="{{!transactions.length}}" class="empty">暂无财务流水</view>
+
+  <view wx:for="{{transactions}}" wx:key="id" class="card tx-card">
+    <view class="row">
+      <view>
+        <view class="tx-type">{{item.typeText}}</view>
+        <view class="muted">{{item.createdAtText}}</view>
+      </view>
+      <view class="{{item.amountClass}}">{{item.amountText}}</view>
+    </view>
+    <view class="tx-line">操作前：{{item.beforeBalance}}　操作后：{{item.afterBalance}}</view>
+    <view class="tx-line">关联订单：{{item.relatedOrderText}}</view>
+    <view class="tx-remark">备注：{{item.remark}}</view>
+  </view>
+</view>

@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/dashboard/dashboard",
+    "pages/customers/customers",
+    "pages/gift-orders/gift-orders",
+    "pages/b-orders/b-orders",
+    "pages/invitations/invitations",
+    "pages/account/account"
+  ],
+  "window": {
+    "navigationBarTitleText": "客服工作台",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7fb"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#7b8497",
+    "selectedColor": "#4168ed",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/dashboard",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/customers/customers",
+        "text": "客户"
+      },
+      {
+        "pagePath": "pages/gift-orders/gift-orders",
+        "text": "赠品"
+      },
+      {
+        "pagePath": "pages/b-orders/b-orders",
+        "text": "B品"
+      },
+      {
+        "pagePath": "pages/account/account",
+        "text": "我"
+      }
+    ]
+  }
+}

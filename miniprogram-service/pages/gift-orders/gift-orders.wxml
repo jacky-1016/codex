@@ -1,0 +1,64 @@
+<view class="page">
+  <view class="card">
+    <view class="eyebrow">GIFT ORDERS</view>
+    <view class="title">赠品订单</view>
+    <view class="muted">客服账号只显示自己客户关联的赠品订单。</view>
+  </view>
+  <view class="card">
+    <input value="{{query}}" placeholder="搜索订单号 / 客户 / MSKU / 物流号" bindinput="onSearchInput" />
+  </view>
+  <view class="card">
+    <view wx:if="{{!orders.length}}" class="empty">暂无订单</view>
+    <view
+      wx:for="{{orders}}"
+      wx:key="rowId"
+      wx:if="{{!query || item.id.indexOf(query) >= 0 || item.companyName.indexOf(query) >= 0 || item.msku.indexOf(query) >= 0 || item.trackingNumber.indexOf(query) >= 0}}"
+      class="list-row"
+    >
+      <view class="strong">{{item.id}}</view>
+      <view class="muted">{{item.companyName}} · {{item.msku || item.sku}}</view>
+      <view class="muted">{{item.title}}</view>
+      <view class="muted">价格：${{item.priceText}} · 渠道：{{item.channel || "-"}}</view>
+      <view class="muted">物流：{{item.trackingNumber || "-"}}</view>
+      <view class="address-box">
+        <view>收货人：{{item.recipient || "-"}}</view>
+        <view>电话：{{item.phone || "-"}}</view>
+        <view>地址：{{item.shippingAddress || "-"}}</view>
+      </view>
+      <view class="pill {{item.status === 'completed' ? '' : 'warning'}}">{{item.statusText}}</view>
+      <view class="action-row">
+        <button class="ghost-btn small-btn" data-id="{{item.rowId}}" bindtap="openEdit">修改</button>
+        <button class="primary-btn small-btn" data-id="{{item.rowId}}" bindtap="markCompleted">标记已处理</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{editVisible}}" bindtap="closeEdit">
+    <view class="modal-card" catchtap="noop">
+      <scroll-view scroll-y class="modal-scroll">
+        <view class="strong">修改赠品订单</view>
+        <view class="readonly-box">
+          <view>收货人：{{recipient || "-"}}</view>
+          <view>电话：{{phone || "-"}}</view>
+          <view>地址：{{shippingAddress || "-"}}</view>
+        </view>
+        <view class="field">
+          <text class="field-label">亚马逊订单号</text>
+          <input value="{{amazonOrderNumber}}" placeholder="113-0360122-1750607" bindinput="onAmazonInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">物流单号</text>
+          <input value="{{trackingNumber}}" placeholder="请输入物流单号" bindinput="onTrackingInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">渠道</text>
+          <input value="{{channel}}" placeholder="请输入渠道" bindinput="onChannelInput" />
+        </view>
+        <view class="action-row modal-actions">
+          <button class="ghost-btn small-btn" bindtap="closeEdit">取消</button>
+          <button class="primary-btn small-btn" loading="{{saving}}" bindtap="saveOrder">保存</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

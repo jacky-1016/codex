@@ -1,0 +1,36 @@
+.custom-tabbar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 18rpx;
+  z-index: 999;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10rpx;
+  padding: 14rpx;
+  border: 1rpx solid rgba(219, 226, 238, .9);
+  border-radius: 34rpx;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 20rpx 60rpx rgba(29, 43, 76, .16);
+}
+
+.tab-item {
+  min-height: 82rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26rpx;
+  color: #7b8497;
+  font-weight: 900;
+}
+
+.tab-item.active {
+  color: #fff;
+  background: linear-gradient(135deg, #7382ff 0%, #4168ed 100%);
+  box-shadow: 0 12rpx 28rpx rgba(65, 104, 237, .28);
+}
+
+.tab-text {
+  font-size: 28rpx;
+  line-height: 1;
+}

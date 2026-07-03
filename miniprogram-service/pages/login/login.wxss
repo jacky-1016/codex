@@ -1,0 +1,22 @@
+.hero-card {
+  padding-top: 40rpx;
+}
+
+.logo {
+  width: 92rpx;
+  height: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28rpx;
+  border-radius: 26rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #19b987 0%, #16845f 100%);
+  font-size: 44rpx;
+  font-weight: 900;
+  box-shadow: 0 18rpx 38rpx rgba(22, 132, 95, .22);
+}
+
+.login-btn {
+  margin-top: 30rpx;
+}

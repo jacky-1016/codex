@@ -1,0 +1,20 @@
+.copy-all-btn {
+  margin-top: 18rpx;
+  margin-bottom: 18rpx;
+}
+
+.b-order-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.b-order-actions .small-btn {
+  min-width: 0;
+  padding: 0 8rpx;
+  font-size: 23rpx;
+}
+
+.code-row {
+  grid-template-columns: 1fr 120rpx;
+  align-items: center;
+}
